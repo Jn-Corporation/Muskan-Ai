@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Muskaan & NK | Clay Station</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap');
+
+        /* Complete screen lock - zero scrolling */
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            font-family: 'Fredoka', sans-serif;
+            background: #cbd5e1; /* Matte clay-gray background to make vibrant elements pop */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* 3D Soft Clay Blobs in Background */
+        .clay-blob {
+            position: absolute;
+            border-radius: 50%;
+            z-index: 1;
+        }
+        .blob-pink {
+            width: 400px;
+            height: 400px;
+            top: -150px;
+            left: -100px;
+            background: #ffb3c6;
+            box-shadow: inset -20px -20px 40px #f43f5e, inset 20px 20px 40px #ffffff;
+        }
+        .blob-blue {
+            width: 500px;
+            height: 500px;
+            bottom: -200px;
+            right: -100px;
+            background: #93c5fd;
+            box-shadow: inset -20px -20px 40px #3b82f6, inset 20px 20px 40px #ffffff;
+        }
+
+        /* The Main Heavy Clay Base Board */
+        .clay-board {
+            position: relative;
+            z-index: 10;
+            width: 90vw;
+            height: 88vh;
+            max-width: 1150px;
+            max-height: 720px;
+            background: #f1f5f9;
+            border-radius: 45px;
+            padding: 30px;
+            border: 6px solid #e2e8f0;
+            
+            /* Ultra Clay Drop & Inner Shadows */
+            box-shadow: 
+                0px 35px 50px rgba(15, 23, 42, 0.15),
+                inset -15px -15px 30px #cbd5e1, 
+                inset 15px 15px 30px #ffffff;
+
+            display: grid;
+            grid-template-columns: 1.3fr 1.7fr;
+            grid-template-rows: 110px 1fr;
+            gap: 25px;
+        }
+
+        /* The Ultimate Clay Card Style */
+        .clay-unit {
+            border-radius: 35px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        /* HEADER UNIT */
+        .header-unit {
+            grid-column: 1 / span 2;
+            background: #ffffff;
+            border: 5px solid #f1f5f9;
+            flex-direction: row;
+            justify-content: space-between;
+            padding: 0 40px;
+            box-shadow: 
+                0px 15px 25px rgba(0,0,0,0.05),
+                inset -10px -10px 20px #e2e8f0,
+                inset 10px 10px 20px #ffffff;
+        }
+
+        .profile-zone {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        /* Squishy Clay Avatars */
+        .avatar-pair {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .clay-avatar {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2.2rem;
+            border: 4px solid #ffffff;
+        }
+        .m-clay {
+            background: #fda4af;
+            box-shadow: inset -8px -8px 16px #f43f5e, inset 8px 8px 16px #fff, 0 10px 15px rgba(244,63,94,0.2);
+        }
+        .nk-clay {
+            background: #7dd3fc;
+            box-shadow: inset -8px -8px 16px #0284c7, inset 8px 8px 16px #fff, 0 10px 15px rgba(2,132,199,0.2);
+        }
+
+        .heart-pop {
+            font-size: 2rem;
+            animation: squishHeart 1s infinite alternate ease-in-out;
+            filter: drop-shadow(0 6px 4px rgba(225,29,72,0.3));
+        }
+
+        .header-unit h1 { font-size: 2rem; color: #1e293b; margin: 0; font-weight: 700; }
+        .header-unit p { font-size: 0.95rem; color: #64748b; margin: 3px 0 0 0; }
+
+        /* LEFT SIDE - TRACKERS */
+        .left-side {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        /* Love Counter Unit */
+        .counter-unit {
+            flex: 1.3;
+            background: #ffe4e6; /* Soft Rose Clay */
+            border: 5px solid #fff1f2;
+            box-shadow: 
+                0px 15px 25px rgba(244,63,94,0.1),
+                inset -12px -12px 24px #fecdd3,
+                inset 12px 12px 24px #ffffff;
+        }
+        .counter-unit h3 { color: #be123c; margin-bottom: 15px; font-size: 1.2rem; }
+        
+        .grid-counter {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            width: 100%;
+        }
+        .pill-item {
+            background: #ffffff;
+            border-radius: 22px;
+            padding: 12px 5px;
+            border: 3px solid #ffe4e6;
+            box-shadow: inset -5px -5px 10px #f1f5f9, inset 5px 5px 10px #ffffff;
+        }
+        .pill-item .num { font-size: 1.6rem; font-weight: 700; color: #e11d48; }
+        .pill-item .lbl { font-size: 0.8rem; color: #94a3b8; font-weight: 700; text-transform: uppercase; }
+
+        /* Status Unit */
+        .status-unit {
+            flex: 1;
+            background: #dcfce7; /* Soft Green Clay */
+            border: 5px solid #f0fdf4;
+            box-shadow: 
+                0px 15px 25px rgba(22,163,74,0.08),
+                inset -12px -12px 24px #bbf7d0,
+                inset 12px 12px 24px #ffffff;
+        }
+        .status-unit h3 { color: #15803d; font-size: 1.1rem; margin-bottom: 10px; }
+        
+        .clay-progress-track {
+            background: #ffffff;
+            height: 28px;
+            width: 90%;
+            border-radius: 20px;
+            padding: 4px;
+            border: 3px solid #bbf7d0;
+            box-shadow: inset 0 4px 6px rgba(0,0,0,0.05);
+            margin-bottom: 10px;
+        }
+        .clay-progress-fill {
+            background: #10b981;
+            height: 100%;
+            width: 100%;
+            border-radius: 15px;
+            box-shadow: inset -4px -4px 8px #047857, inset 4px 4px 8px #34d399;
+        }
+
+        /* RIGHT SIDE - STORY & GOALS */
+        .right-side {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        /* Journey Unit */
+        .journey-unit {
+            flex: 1.2;
+            background: #e0e7ff; /* Soft Indigo Clay */
+            border: 5px solid #eef2ff;
+            box-shadow: 
+                0px 15px 25px rgba(79,70,229,0.08),
+                inset -12px -12px 24px #c7d2fe,
+                inset 12px 12px 24px #ffffff;
+            justify-content: space-around;
+            padding: 15px 25px;
+        }
+        .journey-unit h3 { color: #3730a3; font-size: 1.2rem; margin-bottom: 5px; }
+
+        .row-story {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            gap: 10px;
+        }
+        .block-node {
+            flex: 1;
+            background: #ffffff;
+            padding: 10px;
+            border-radius: 22px;
+            border: 3px solid #c7d2fe;
+            box-shadow: inset -4px -4px 8px #f1f5f9, inset 4px 4px 8px #ffffff;
+        }
+        .block-node .ico { font-size: 1.4rem; margin-bottom: 2px; }
+        .block-node h4 { font-size: 0.9rem; color: #1e1b4b; margin: 2px 0; }
+        .block-node p { font-size: 0.75rem; color: #64748b; margin: 0; }
+
+        /* Bucket List Unit */
+        .bucket-unit {
+            flex: 1;
+            background: #fef3c7; /* Soft Amber Clay */
+            border: 5px solid #fffbeb;
+            box-shadow: 
+                0px 15px 25px rgba(217,119,6,0.08),
+                inset -12px -12px 24px #fde68a,
+                inset 12px 12px 24px #ffffff;
+            align-items: stretch;
+            padding: 15px 25px;
+        }
+        .bucket-unit h3 { color: #92400e; font-size: 1.2rem; text-align: center; margin-bottom: 10px; }
+
+        .grid-goals {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .goal-clay-tag {
+            background: #ffffff;
+            padding: 10px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #78350f;
+            border: 3px solid #fde68a;
+            text-align: center;
+            box-shadow: inset -3px -3px 6px #f1f5f9, inset 3px 3px 6px #ffffff;
+        }
+
+        /* Pushing Action Clay Button */
+        .action-clay-btn {
+            background: #f43f5e;
+            color: #ffffff;
+            border: 4px solid #ffe4e6;
+            padding: 10px 28px;
+            font-size: 1rem;
+            font-weight: 700;
+            border-radius: 22px;
+            cursor: pointer;
+            transition: all 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            
+            /* Fat 3D button shadow */
+            box-shadow: 
+                0px 10px 15px rgba(244, 63, 94, 0.3),
+                inset -6px -6px 12px #be123c,
+                inset 6px 6px 12px #fda4af;
+        }
+        .action-clay-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 
+                0px 14px 20px rgba(244, 63, 94, 0.4),
+                inset -6px -6px 12px #be123c,
+                inset 6px 6px 12px #fda4af;
+        }
+        .action-clay-btn:active {
+            transform: translateY(4px); /* Pushed deep down into the clay */
+            box-shadow: 
+                0px 2px 5px rgba(244, 63, 94, 0.2),
+                inset -2px -2px 6px #be123c,
+                inset 2px 2px 6px #fda4af;
+        }
+
+        /* Smooth Squishy Animation */
+        @keyframes squishHeart {
+            0% { transform: scale(1) rotate(-5deg); }
+            100% { transform: scale(1.2) rotate(5deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Thick 3D Background Objects -->
+    <div class="clay-blob blob-pink"></div>
+    <div class="clay-blob blob-blue"></div>
+
+    <!-- Main Fixed Dashboard -->
+    <div class="clay-board">
+        
+        <!-- ROW 1: HEADER STAGE -->
+        <div class="clay-unit header-unit">
+            <div class="profile-zone">
+                <div class="avatar-pair">
+                    <div class="clay-avatar m-clay">👩‍🦰</div>
+                    <div class="heart-pop">❤️</div>
+                    <div class="clay-avatar nk-clay">👨‍💼</div>
+                </div>
+                <div>
+                    <h1>Muskaan & NK</h1>
+                    <p>Our Playful Little World 🎈</p>
+                </div>
+            </div>
+            <button class="action-clay-btn" onclick="popSurprise()">Press Me 🌟</button>
+        </div>
+
+        <!-- ROW 2: LEFT COL (TRACKERS) -->
+        <div class="left-side">
+            <!-- Love Counter -->
+            <div class="clay-unit counter-unit">
+                <h3>⏳ Together Timeline</h3>
+                <div class="grid-counter">
+                    <div class="pill-item">
+                        <div class="num" id="c-days">00</div>
+                        <div class="lbl">Days</div>
+                    </div>
+                    <div class="pill-item">
+                        <div class="num" id="c-hours">00</div>
+                        <div class="lbl">Hours</div>
+                    </div>
+                    <div class="pill-item">
+                        <div class="num" id="c-mins">00</div>
+                        <div class="lbl">Mins</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Connection Progress -->
+            <div class="clay-unit status-unit">
+                <h3>📊 Connection Quality</h3>
+                <div class="clay-progress-track">
+                    <div class="clay-progress-fill"></div>
+                </div>
+                <p style="font-size: 0.9rem; font-weight: 700; color: #16a34a; margin: 0;">Status: Maxed Out (100% Solid) 🧬</p>
+            </div>
+        </div>
+
+        <!-- ROW 2: RIGHT COL (STORY & PLANS) -->
+        <div class="right-side">
+            <!-- Our Story Nodes -->
+            <div class="clay-unit journey-unit">
+                <h3>📖 How We Molded</h3>
+                <div class="row-story">
+                    <div class="block-node">
+                        <div class="ico">✨</div>
+                        <h4>First Spark</h4>
+                        <p>Perfect timing</p>
+                    </div>
+                    <div class="block-node">
+                        <div class="ico">🍿</div>
+                        <h4>Vibe Match</h4>
+                        <p>Endless laughter</p>
+                    </div>
+                    <div class="block-node">
+                        <div class="ico">🔐</div>
+                        <h4>Locked In</h4>
+                        <p>Now & Always</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bucket List Tags -->
+            <div class="clay-unit bucket-unit">
+                <h3>🎯 Next Adventures</h3>
+                <div class="grid-goals">
+                    <div class="goal-clay-tag">☕ Coffee Escape</div>
+                    <div class="goal-clay-tag">🌅 Sunset Catching</div>
+                    <div class="goal-clay-tag">🚗 Midnight Drives</div>
+                    <div class="goal-clay-tag">🏡 Cozy Den Space</div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Real-Time Counter Engine (Set your anniversary date here!)
+        const startMoment = new Date("2025-01-01T00:00:00"); 
+
+        function liveClayCounter() {
+            const current = new Date();
+            const elapsed = current - startMoment;
+
+            const d = Math.floor(elapsed / (1000 * 60 * 60 * 24));
+            const h = Math.floor((elapsed / (1000 * 60 * 60)) % 24);
+            const m = Math.floor((elapsed / 1000 / 60) % 60);
+
+            document.getElementById('c-days').innerText = d;
+            document.getElementById('c-hours').innerText = h;
+            document.getElementById('c-mins').innerText = m;
+        }
+        setInterval(liveClayCounter, 1000);
+        liveClayCounter();
+
+        function popSurprise() {
+            alert("🧸 Muskaan & NK: Side by side, molded perfectly together forever! 🧸");
+        }
+    </script>
+</body>
+</html>

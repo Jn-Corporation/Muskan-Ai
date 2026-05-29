@@ -697,44 +697,47 @@
             transform: translateZ(0);
             backface-visibility: hidden;
         }
+
         .msg-pill.user {
-    background: var(--user-bubble);
-    align-self: flex-end;
+            background: var(--user-bubble);
+            align-self: flex-end;
 
-    border: 1.5px solid rgba(255, 255, 255, 0.4);
-    border-right: 4px solid var(--user-accent);
+            border: 1.5px solid rgba(255, 255, 255, 0.4);
+            border-right: 4px solid var(--user-accent);
 
-    max-width: 76%;
-    width: fit-content;
+            max-width: 76%;
+            width: fit-content;
 
-    padding: 14px 18px;
+            padding: 14px 18px;
 
-    border-radius: 24px 24px 8px 24px;
+            border-radius: 24px 24px 8px 24px;
 
-    white-space: normal;
-    word-break: break-word;
-    overflow-wrap: anywhere;
+            white-space: normal;
+            word-break: break-word;
+            overflow-wrap: anywhere;
 
-    position: relative;
+            position: relative;
 
-    display: inline-block;
-}.msg-pill.user::after {
-    content: "";
+            display: inline-block;
+        }
 
-    position: absolute;
+        .msg-pill.user::after {
+            content: "";
 
-    right: 0;
-    bottom: 0;
+            position: absolute;
 
-    width: 22px;
-    height: 22px;
+            right: 0;
+            bottom: 0;
 
-    background: var(--chat-bg, transparent);
+            width: 22px;
+            height: 22px;
 
-    clip-path: polygon(100% 0, 0 100%, 100% 100%);
+            background: var(--chat-bg, transparent);
 
-    border-bottom-right-radius: 6px;
-}
+            clip-path: polygon(100% 0, 0 100%, 100% 100%);
+
+            border-bottom-right-radius: 6px;
+        }
     </style>
 </head>
 
