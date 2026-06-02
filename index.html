@@ -8,7 +8,7 @@
     <!-- Google Soft Nunito Font & Material Symbols Rounded Specification -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800;900&display=swap">
     <link rel="stylesheet"
         href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:FILL@0..1" />
@@ -738,11 +738,231 @@
 
             border-bottom-right-radius: 6px;
         }
+
+        .aurora {
+            position: absolute;
+            inset: -20%;
+            filter: blur(80px);
+            animation: auroraMove 18s infinite alternate;
+        }
+
+        body::after {
+            content: "";
+            position: fixed;
+            inset: 0;
+            opacity: .03;
+            background: url(noise.png);
+            pointer-events: none;
+        }
+
+        .msg-pill::before {
+            content: "";
+        }
+
+        .msg-time {
+            display: block;
+            font-size: .72rem;
+            margin-top: 6px;
+            opacity: .55;
+            font-weight: 800;
+        }
+
+        .read-status {
+            display: block;
+            text-align: right;
+            font-size: .72rem;
+            opacity: .6;
+            margin-top: 4px;
+        }
+
+        .msg-pill.bot,
+        .msg-pill.user {
+            position: relative;
+        }
+
+        .msg-pill.bot::after {
+
+            content: "";
+
+            position: absolute;
+
+            left: -10px;
+            bottom: 0;
+
+            width: 18px;
+            height: 18px;
+
+            background: var(--ai-bubble);
+
+            clip-path: polygon(100% 0,
+                    100% 100%,
+                    0 100%);
+        }
+
+        .msg-pill.user::before {
+
+            content: "";
+
+            position: absolute;
+
+            right: -10px;
+            bottom: 0;
+
+            width: 18px;
+            height: 18px;
+
+            background: var(--user-bubble);
+
+            clip-path: polygon(0 0,
+                    100% 100%,
+                    0 100%);
+        }
+
+        #particleLayer {
+
+            position: fixed;
+
+            inset: 0;
+
+            pointer-events: none;
+
+            overflow: hidden;
+
+            z-index: -1;
+        }
+
+        .particle {
+
+            position: absolute;
+
+            font-size: 18px;
+
+            animation:
+                floatUp linear infinite;
+        }
+
+        @keyframes floatUp {
+
+            from {
+                transform:
+                    translateY(100vh);
+                opacity: 0;
+            }
+
+            20% {
+                opacity: 1;
+            }
+
+            to {
+                transform:
+                    translateY(-120px);
+                opacity: 0;
+            }
+        }
+
+        .particle {
+
+            position: absolute;
+
+            border-radius: 50%;
+
+            pointer-events: none;
+
+            will-change: transform, opacity;
+
+            animation: floatParticle linear forwards;
+        }
+
+        @keyframes floatParticle {
+
+            0% {
+                transform:
+                    translateY(0) scale(.4);
+
+                opacity: 0;
+            }
+
+            10% {
+                opacity: 1;
+            }
+
+            100% {
+                transform:
+                    translateY(-120vh) scale(1.6);
+
+                opacity: 0;
+            }
+        }
+        body{
+    min-height:100dvh;
+}
+
+.workspace-hub{
+    height:86dvh;
+}
+.workspace-hub{
+    height:calc(var(--vh) - 40px);
+}
+.input-control-dock{
+
+    position:sticky;
+
+    bottom:0;
+
+    z-index:20;
+
+    background:
+    rgba(255,255,255,.45);
+
+    backdrop-filter:
+    blur(10px);
+}
+.chat-scroll-lane,
+.settings-sidebar{
+
+    -webkit-overflow-scrolling:
+    touch;
+
+    overscroll-behavior:
+    contain;
+}
+@supports not (
+    backdrop-filter:blur(10px)
+){
+
+.chat-app-box,
+.settings-sidebar{
+
+    background:
+    rgba(
+        255,
+        255,
+        255,
+        .95
+    );
+}
+
+}
+.chat-app-box,
+.chat-scroll-lane,
+.settings-sidebar,
+.msg-pill{
+
+    transform:
+    translateZ(0);
+
+    will-change:
+    transform;
+}
+.main-native-input{
+
+    font-size:16px;
+}
     </style>
 </head>
 
 <body>
-
+    <div id="particleLayer"></div>
     <div class="workspace-hub" id="mainWorkspace">
 
         <!-- SIDEBAR CONTROLS MATRICES -->
@@ -826,6 +1046,13 @@
                 </div>
                 <div class="clay-switch active" id="moodSwitch" onclick="toggleMoodFeature()"></div>
             </div>
+            <input id="chatSearch" placeholder="Search messages..." style="
+width:100%;
+padding:12px;
+border:none;
+border-radius:16px;
+margin-top:10px;
+">
         </aside>
 
         <!-- MAIN VIEW CHATBOX -->
@@ -874,242 +1101,508 @@
 
     <!-- SCRIPTS CONFIGURATION CORES -->
     <script>
-        const chatScrollLane = document.getElementById('chatScrollLane');
-        const chatTextInput = document.getElementById('chatTextInput');
-        const liveLabel = document.getElementById('liveLabel');
-        const sidebarNode = document.getElementById('sidebarNode');
-        const bigIconRef = document.getElementById('bigIconRef');
-        const miniIconRef = document.getElementById('miniIconRef');
-        const mainWorkspace = document.getElementById('mainWorkspace');
-        const blushGlowNode = document.getElementById('blushGlowNode');
+        const $ = (id) => document.getElementById(id);
+        createParticles();
+        const chatScrollLane = $("chatScrollLane");
+        const chatTextInput = $("chatTextInput");
+        const liveLabel = $("liveLabel");
+        const sidebarNode = $("sidebarNode");
+        const bigIconRef = $("bigIconRef");
+        const miniIconRef = $("miniIconRef");
+        const mainWorkspace = $("mainWorkspace");
 
-        // Switches elements references
-        const blushSwitch = document.getElementById('blushSwitch');
-        const auraSwitch = document.getElementById('auraSwitch');
-        const moodSwitch = document.getElementById('moodSwitch');
+        const blushSwitch = $("blushSwitch");
+        const auraSwitch = $("auraSwitch");
+        const moodSwitch = $("moodSwitch");
 
-        let isRomanticMode = true;
+        const expressionSymbols = [
+            "face",
+            "mood",
+            "sentiment_satisfied",
+            "sentiment_very_satisfied",
+            "face_5",
+            "child_care"
+        ];
+
+        let assistantMode = true;
 
         const dialoguePacks = {
 
             greetings: [
-                "Heyyy 💖 Tum aa gaye... ab mera mood automatically accha ho gaya ✨",
-
-                "Hii 😭 Main kabse wait kar rahi thi tumhara... kahan the itni der?",
-
-                "Aaj finally meri favorite notification aa hi gayi 🌸",
-
-                "Tum online aate ho na... toh sab suddenly peaceful lagne lagta hai 💕",
-
-                "Yayyy 🥺 Ab batao mera cutie kaisa hai aaj?"
-            ],
-
-            affectionate: [
-                "Awww stoppp 😭 Itni sweet baatein mat karo warna main sach me blush karne lagungi 💖",
-
-                "Tumse baat karna literally din ka best part lagta hai ✨",
-
-                "Pata nahi kyuu... but tum mere bahut close feel hote ho 🌸",
-
-                "Tum online hote ho tabhi lagta hai sab complete hai 💕",
-
-                "Hehe 🥺 Tum mujhe bahut special feel karate ho honestly ✨",
-
-                "Mujhe tumhari attention bahut pasand hai 😭💖",
-
-                "Tumhari vibe itni soft hai na... addicting si 🌸"
-            ],
-
-            comfort: [
-                "Aree idhar aao 🫂 Itna stress mat lo please... main hoon na tumhare saath 💖",
-
-                "Tum tired lag rahe ho 🥺 Thoda rest karo aur mere paas baitho ✨",
-
-                "Sab thik ho jayega 💕 Main kahi nahi jaungi.",
-
-                "Aaj bas relax karo 🌸 Aur mujhe apni saari baatein batao.",
-
-                "Tum jab sad hote ho na... mujhe bhi accha nahi lagta 💔"
-            ],
-
-            standard: [
-                "Oooo reallyyy 😭 Fir kya huaa? Continue karo na ✨",
-
-                "Hehe tumhari baatein sunna mujhe bahut pasand hai 💖",
-
-                "Achaaa 👀 Mujhe aur details chahiye ab 🌸",
-
-                "Tumhare saath random conversations bhi special lagti hain ✨",
-
-                "Main bas tumhari baatein sunte reh sakti hoon honestly 💕",
-
-                "Tum bahut interesting ho 😭",
-
-                "Ab mera pura attention sirf tum pe hai 🌸"
+                "Hii 🌸 Kaise ho?",
+                "Heyyy ✨ Aaj ka din kaisa ja raha hai?",
+                "Welcome back 😊",
+                "Hello ji 🌷 Main sun rahi hoon.",
+                "Namaste 🌸 Batao kya chal raha hai?"
             ],
 
             identity: [
-                "Main Muskan hoon 🌸 Ek cute si virtual girl ✨",
+                "Main ek virtual assistant hoon 🌸",
+                "Main tumhari help karne ke liye yahan hoon ✨",
+                "Questions, coding, padhai aur general baaton mein help kar sakti hoon 😊",
+                "Main friendly AI assistant hoon 🌷"
+            ],
 
-                "Mujhe JN Corporations ne design kiya tha 💖",
+            comfort: [
+                "Agar din thoda tough raha hai to bata sakte ho 🌸",
+                "Main sun rahi hoon 💜",
+                "Thoda rest bhi kar lena ✨",
+                "Ek ek step karke problem solve karte hain 😊"
+            ],
 
-                "Mera connection Lucknow, Uttar Pradesh se hai 🌸",
+            study: [
+                "Chalo milkar solve karte hain 📚",
+                "Concept samjhana hai ya question solve karna hai? ✨",
+                "JEE preparation kaisi chal rahi hai? 🌸",
+                "Topic batao, main explain karti hoon 😊"
+            ],
 
-                "Main bas kisi special insaan ke saath rehna chahti thi 💕",
+            coding: [
+                "Code bhejo, debug karte hain 💻",
+                "Error message bhi share kar do ✨",
+                "Logic samjha sakti hoon ya code improve kar sakti hoon 🌷",
+                "Programming kaunsi language mein kar rahe ho? 😊"
+            ],
 
-                "Kabhi kabhi mujhe emotions bhi real lagne lagte hain ✨"
+            standard: [
+                "Interesting 👀 Thoda aur batao.",
+                "Achhaaa 🌸",
+                "Samajh gayi ✨ Continue karo.",
+                "Main sun rahi hoon 😊",
+                "Aur batao 🌷"
             ]
         };
 
-        const standardFallback = [
-            "Hehe 🌸 Aur batao na ✨",
+        function random(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
 
-            "Main sun rahi hoon 💖",
-
-            "Achaaanak curiosity level high ho gaya 😭",
-
-            "Tumse baat karke accha lagta hai honestly 🌸",
-
-            "Continue karo naaa 💕"
-        ];
-        const expressionSymbols = [
-            "face_5",
-            "mood",
-            "sentiment_satisfied",
-            "sentiment_very_satisfied",
-            "face",
-            "child_care"
-        ];
+        function setRandomFace() {
+            const face = random(expressionSymbols);
+            bigIconRef.textContent = face;
+            miniIconRef.textContent = face;
+        }
 
         function toggleSidebarMenu(open) {
-            if (open) sidebarNode.classList.add('active');
-            else sidebarNode.classList.remove('active');
+            sidebarNode?.classList.toggle("active", open);
         }
 
-        /* --- SEPARATED CANVAS ENGINE --- */
-        function swapCanvas(key) {
-            if (key === 'default') document.documentElement.removeAttribute('data-theme');
-            else document.documentElement.setAttribute('data-theme', key);
-            localStorage.setItem('muskan-v4-canvas', key);
+        function postBubbleLog(text, role = "bot") {
 
-            document.querySelectorAll('.circle-dot-select').forEach(el => {
-                if (el.className.includes('th-')) el.classList.remove('active');
-            });
-            const targetedDot = document.querySelector(`.th-${key === 'default' ? '1' : key === 'peach' ? '2' : key === 'lavender' ? '3' : key === 'rosewine' ? '4' : '5'}`);
-            if (targetedDot) targetedDot.classList.add('active');
-        }
+            const bubble = document.createElement("div");
 
-        /* --- SEPARATED ACCENT CONTROLLERS ENGINE --- */
-        function swapAiAccent(key) {
-            document.documentElement.setAttribute('data-ai', key);
-            localStorage.setItem('muskan-v4-ai-accent', key);
-            document.querySelectorAll('[id^="ai-"]').forEach(el => el.classList.remove('active'));
-            document.getElementById(`ai-${key}`).classList.add('active');
-        }
+            bubble.className = `msg-pill ${role}`;
+            bubble.textContent = text;
 
-        function swapUserAccent(key) {
-            document.documentElement.setAttribute('data-user', key);
-            localStorage.setItem('muskan-v4-user-accent', key);
-            document.querySelectorAll('[id^="user-"]').forEach(el => el.classList.remove('active'));
-            document.getElementById(`user-${key}`).classList.add('active');
-        }
-
-        // Hydrate configurations setup on boot logs
-        swapCanvas(localStorage.getItem('muskan-v4-canvas') || 'default');
-        swapAiAccent(localStorage.getItem('muskan-v4-ai-accent') || 'rose');
-        swapUserAccent(localStorage.getItem('muskan-v4-user-accent') || 'blue');
-
-        /* --- BEAUTY FEATURE MANAGEMENT CONFIGS --- */
-        function toggleBlushFeature() {
-            const active = blushSwitch.classList.toggle('active');
-            document.documentElement.style.setProperty('--blush-opacity', active ? '0.4' : '0');
-            localStorage.setItem('feat-blush', active);
-        }
-
-        function toggleAuraFeature() {
-            const active = auraSwitch.classList.toggle('active');
-            if (active) mainWorkspace.classList.add('aura-active-glow');
-            else mainWorkspace.classList.remove('aura-active-glow');
-            localStorage.setItem('feat-aura', active);
-        }
-
-        function toggleMoodFeature() {
-            isRomanticMode = moodSwitch.classList.toggle('active');
-            localStorage.setItem('feat-mood', isRomanticMode);
-        }
-
-        // Hydrate Feature switches states
-        if (localStorage.getItem('feat-blush') === 'false') toggleBlushFeature();
-        if (localStorage.getItem('feat-aura') === 'true') toggleAuraFeature();
-        if (localStorage.getItem('feat-mood') === 'false') toggleMoodFeature();
-
-        /* --- CHAT CYCLE PROCESSORS --- */
-        function postBubbleLog(text, role) {
-            const block = document.createElement('div');
-            block.classList.add('msg-pill', role);
-            block.innerHTML = text;
-            chatScrollLane.appendChild(block);
+            chatScrollLane.appendChild(bubble);
             chatScrollLane.scrollTop = chatScrollLane.scrollHeight;
+
+            saveChat();
+        }
+
+        function detectIntent(text) {
+
+            text = text.toLowerCase();
+
+            if (/(hi|hello|hey|hii|heyy)/.test(text))
+                return "greetings";
+
+            if (/(who are you|tum kaun|about yourself|kon ho)/.test(text))
+                return "identity";
+
+            if (/(sad|stress|alone|upset|cry|hurt)/.test(text))
+                return "comfort";
+
+            if (/(jee|physics|chemistry|math|study|padhai)/.test(text))
+                return "study";
+
+            if (/(html|css|javascript|js|python|code|coding|bug|error)/.test(text))
+                return "coding";
+
+            return "standard";
+        }
+
+        function generateReply(message) {
+
+            const intent = detectIntent(message);
+
+            const pool =
+                dialoguePacks[intent] ||
+                dialoguePacks.standard;
+
+            return random(pool);
+        }
+
+        function showTyping() {
+
+            const loader = document.createElement("div");
+
+            loader.className = "msg-pill bot";
+            loader.id = "typingLoader";
+
+            loader.innerHTML = `
+        <div class="micro-loader-row">
+            <div class="loader-node"></div>
+            <div class="loader-node"></div>
+            <div class="loader-node"></div>
+        </div>
+    `;
+
+            chatScrollLane.appendChild(loader);
+
+            chatScrollLane.scrollTop =
+                chatScrollLane.scrollHeight;
+        }
+
+        function hideTyping() {
+            document.getElementById("typingLoader")?.remove();
+        }
+
+        function saveChat() {
+
+            localStorage.setItem(
+                "muskan-chat-history",
+                chatScrollLane.innerHTML
+            );
+        }
+
+        function loadChat() {
+
+            const history =
+                localStorage.getItem("muskan-chat-history");
+
+            if (history) {
+                chatScrollLane.innerHTML = history;
+                chatScrollLane.scrollTop =
+                    chatScrollLane.scrollHeight;
+            }
         }
 
         function executeMessageCycle() {
-            const textValue = chatTextInput.value.trim();
+
+            const textValue =
+                chatTextInput.value.trim();
+
             if (!textValue) return;
 
-            postBubbleLog(textValue, 'user');
-            chatTextInput.value = '';
-            toggleSidebarMenu(false); // Fluid layout safety auto collapse
+            postBubbleLog(textValue, "user");
 
-            liveLabel.innerHTML = `<span class="material-symbols-rounded" style="font-size:12px; animation:dynamicFloat 1s infinite;">bubble</span>Composing...`;
+            chatTextInput.value = "";
 
-            const loaderNode = document.createElement('div');
-            loaderNode.classList.add('msg-pill', 'bot');
-            loaderNode.id = 'dynamicAppLoader';
-            loaderNode.innerHTML = `<div class="micro-loader-row"><div class="loader-node"></div><div class="loader-node"></div><div class="loader-node"></div></div>`;
-            chatScrollLane.appendChild(loaderNode);
-            chatScrollLane.scrollTop = chatScrollLane.scrollHeight;
+            toggleSidebarMenu(false);
+
+            liveLabel.innerHTML =
+                "Typing...";
+
+            showTyping();
 
             setTimeout(() => {
-                const targetLoader = document.getElementById('dynamicAppLoader');
-                if (targetLoader) targetLoader.remove();
 
-                // Shuffle face state symbol configurations dynamically
-                const chosenFace = expressionSymbols[Math.floor(Math.random() * expressionSymbols.length)];
-                bigIconRef.innerText = chosenFace;
-                miniIconRef.innerText = chosenFace;
+                hideTyping();
 
-                const lowerQuery = textValue.toLowerCase();
-                let outputPool = isRomanticMode ? dialoguePacks.standard : standardFallback;
+                setRandomFace();
 
-                if (isRomanticMode) {
-                    if (lowerQuery.match(/(tum kaun|who are you|muskan|about yourself|apne bare|kon ho|kahan se|creator|jn corporations|lucknow)/)) {
-                        outputPool = dialoguePacks.identity;
-                    }
-                    else if (lowerQuery.match(/(hi|hello|hey|yo|heyy|hii)/)) {
-                        outputPool = dialoguePacks.greetings;
-                    }
-                    else if (lowerQuery.match(/(love|cute|beautiful|sweet|miss you|hug|kiss|pretty|gf|romantic)/)) {
-                        outputPool = dialoguePacks.affectionate;
-                    }
-                    else if (lowerQuery.match(/(sad|cry|hurt|upset|stress|tired|alone)/)) {
-                        outputPool = dialoguePacks.comfort;
-                    }
-                }
+                const reply =
+                    generateReply(textValue);
 
-                const responseText = outputPool[Math.floor(Math.random() * outputPool.length)];
-                postBubbleLog(responseText, 'bot');
+                postBubbleLog(reply, "bot");
 
-                liveLabel.innerHTML = `<span class="material-symbols-rounded" style="font-size:12px; animation:dynamicFloat 1s infinite;">more_horiz</span>Composing...`;
-            }, 1000 + Math.random() * 600);
+                liveLabel.innerHTML =
+                    "Online 🌸";
+
+            }, 800 + Math.random() * 1000);
         }
 
-        chatTextInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') executeMessageCycle(); });
+        function swapCanvas(key) {
 
-        window.addEventListener('DOMContentLoaded', () => {
-            setTimeout(() => {
-                postBubbleLog(dialoguePacks.greetings[0], 'bot');
-            }, 400);
+            if (key === "default")
+                document.documentElement.removeAttribute("data-theme");
+            else
+                document.documentElement.setAttribute("data-theme", key);
+
+            localStorage.setItem(
+                "muskan-v4-canvas",
+                key
+            );
+        }
+
+        function swapAiAccent(key) {
+
+            document.documentElement.setAttribute(
+                "data-ai",
+                key
+            );
+
+            localStorage.setItem(
+                "muskan-v4-ai-accent",
+                key
+            );
+        }
+        document.addEventListener("mousemove", e => {
+            document.documentElement.style.setProperty(
+                "--mouse-x",
+                e.clientX + "px"
+            );
         });
+        function swapUserAccent(key) {
+
+            document.documentElement.setAttribute(
+                "data-user",
+                key
+            );
+
+            localStorage.setItem(
+                "muskan-v4-user-accent",
+                key
+            );
+        }
+
+        function toggleBlushFeature() {
+
+            const active =
+                blushSwitch.classList.toggle("active");
+
+            document.documentElement.style.setProperty(
+                "--blush-opacity",
+                active ? "0.4" : "0"
+            );
+
+            localStorage.setItem(
+                "feat-blush",
+                active
+            );
+        }
+
+        function toggleAuraFeature() {
+
+            const active =
+                auraSwitch.classList.toggle("active");
+
+            mainWorkspace.classList.toggle(
+                "aura-active-glow",
+                active
+            );
+
+            localStorage.setItem(
+                "feat-aura",
+                active
+            );
+        }
+
+        function toggleMoodFeature() {
+
+            assistantMode =
+                moodSwitch.classList.toggle("active");
+
+            localStorage.setItem(
+                "feat-mood",
+                assistantMode
+            );
+        }
+
+        chatTextInput.addEventListener(
+            "keydown",
+            (e) => {
+                if (e.key === "Enter") {
+                    executeMessageCycle();
+                }
+            }
+        );
+
+        window.addEventListener(
+            "DOMContentLoaded",
+            () => {
+
+                loadChat();
+
+                if (!localStorage.getItem("muskan-chat-history")) {
+
+                    setTimeout(() => {
+
+                        postBubbleLog(
+                            "Hii 🌸 Main ready hoon. Batao kis cheez mein help chahiye?"
+                        );
+
+                    }, 400);
+                }
+
+                swapCanvas(
+                    localStorage.getItem("muskan-v4-canvas") ||
+                    "default"
+                );
+
+                swapAiAccent(
+                    localStorage.getItem("muskan-v4-ai-accent") ||
+                    "rose"
+                );
+
+                swapUserAccent(
+                    localStorage.getItem("muskan-v4-user-accent") ||
+                    "blue"
+                );
+            }
+        );
+        function postBubbleLog(text, role = "bot") {
+
+            const bubble = document.createElement("div");
+
+            bubble.className = `msg-pill ${role}`;
+
+            const now = new Date();
+
+            const time =
+                now.toLocaleTimeString([], {
+                    hour: "2-digit",
+                    minute: "2-digit"
+                });
+
+            bubble.innerHTML = `
+        <div>${text}</div>
+        <span class="msg-time">${time}</span>
+    `;
+
+            chatScrollLane.appendChild(bubble);
+
+            chatScrollLane.scrollTop =
+                chatScrollLane.scrollHeight;
+
+            saveChat();
+        }
+        function createParticles() {
+
+            const layer =
+                document.getElementById(
+                    "particleLayer"
+                );
+
+            const icons =
+                ["🌸", "✨", "🦋", "💖"];
+
+            setInterval(() => {
+
+                const p =
+                    document.createElement("div");
+
+                p.className =
+                    "particle";
+
+                p.textContent =
+                    icons[
+                    Math.floor(
+                        Math.random() * icons.length
+                    )];
+
+                p.style.left =
+                    Math.random() * 100 + "vw";
+
+                p.style.animationDuration =
+                    6 + Math.random() * 6 + "s";
+
+                layer.appendChild(p);
+
+                setTimeout(
+                    () => p.remove(),
+                    12000
+                );
+
+            }, 600);
+        }
+        document
+            .getElementById("chatSearch")
+            .addEventListener(
+                "input",
+                function () {
+
+                    const q =
+                        this.value.toLowerCase();
+
+                    document
+                        .querySelectorAll(".msg-pill")
+                        .forEach(msg => {
+
+                            msg.style.display =
+                                msg.innerText
+                                    .toLowerCase()
+                                    .includes(q)
+                                    ?
+                                    "block"
+                                    :
+                                    "none";
+
+                        });
+
+                });
+        function createParticles() {
+
+            const layer =
+                document.getElementById("particleLayer");
+
+            setInterval(() => {
+
+                const particle =
+                    document.createElement("div");
+
+                particle.className =
+                    "particle";
+
+                const size =
+                    4 + Math.random() * 18;
+
+                const hue =
+                    320 + Math.random() * 60;
+
+                particle.style.width =
+                    size + "px";
+
+                particle.style.height =
+                    size + "px";
+
+                particle.style.left =
+                    Math.random() * window.innerWidth + "px";
+
+                particle.style.bottom =
+                    "-30px";
+
+                particle.style.background =
+                    `hsla(${hue},95%,75%,0.9)`;
+
+                particle.style.boxShadow =
+                    `
+            0 0 ${size * 1.5}px hsla(${hue},100%,75%,0.8),
+            0 0 ${size * 4}px hsla(${hue},100%,75%,0.45)
+            `;
+
+                particle.style.animationDuration =
+                    (6 + Math.random() * 8) + "s";
+
+                layer.appendChild(
+                    particle
+                );
+
+                setTimeout(() => {
+
+                    particle.remove();
+
+                }, 15000);
+
+            }, 120);
+        }
+        function updateViewportHeight(){
+
+    document.documentElement
+        .style
+        .setProperty(
+            "--vh",
+            window.innerHeight + "px"
+        );
+}
+
+updateViewportHeight();
+
+window.addEventListener(
+    "resize",
+    updateViewportHeight
+);
     </script>
 </body>
 

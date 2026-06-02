@@ -1,0 +1,126 @@
+<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+
+  <defs>
+    <linearGradient id="brand" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00D4FF"/>
+      <stop offset="50%" stop-color="#4F46E5"/>
+      <stop offset="100%" stop-color="#8B5CF6"/>
+    </linearGradient>
+
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Outer Circle -->
+  <circle
+      cx="256"
+      cy="256"
+      r="180"
+      fill="none"
+      stroke="url(#brand)"
+      stroke-width="6"
+      opacity="0.35"/>
+
+  <!-- Code Brackets -->
+  <path d="M155 185 L105 256 L155 327"
+        fill="none"
+        stroke="url(#brand)"
+        stroke-width="12"
+        stroke-linecap="round"
+        stroke-linejoin="round"/>
+
+  <path d="M357 185 L407 256 L357 327"
+        fill="none"
+        stroke="url(#brand)"
+        stroke-width="12"
+        stroke-linecap="round"
+        stroke-linejoin="round"/>
+
+  <!-- Physics Orbit -->
+  <g filter="url(#glow)">
+    <ellipse
+      cx="256"
+      cy="240"
+      rx="85"
+      ry="38"
+      fill="none"
+      stroke="url(#brand)"
+      stroke-width="3"/>
+
+    <ellipse
+      cx="256"
+      cy="240"
+      rx="85"
+      ry="38"
+      fill="none"
+      stroke="url(#brand)"
+      stroke-width="3"
+      transform="rotate(60 256 240)"/>
+
+    <ellipse
+      cx="256"
+      cy="240"
+      rx="85"
+      ry="38"
+      fill="none"
+      stroke="url(#brand)"
+      stroke-width="3"
+      transform="rotate(-60 256 240)"/>
+
+    <!-- Nucleus -->
+    <circle
+      cx="256"
+      cy="240"
+      r="12"
+      fill="url(#brand)"/>
+
+    <!-- Math Diamond -->
+    <polygon
+      points="256,170 326,240 256,310 186,240"
+      fill="none"
+      stroke="url(#brand)"
+      stroke-width="4"/>
+
+    <!-- Coordinate Lines -->
+    <line x1="186" y1="240" x2="326" y2="240"
+          stroke="url(#brand)"
+          stroke-width="2"
+          opacity="0.6"/>
+
+    <line x1="256" y1="170" x2="256" y2="310"
+          stroke="url(#brand)"
+          stroke-width="2"
+          opacity="0.6"/>
+  </g>
+
+  <!-- Math Arc -->
+  <path
+      d="M170 360 A95 95 0 0 0 342 360"
+      fill="none"
+      stroke="url(#brand)"
+      stroke-width="2"
+      opacity="0.4"/>
+
+  <!-- End Points -->
+  <circle cx="170" cy="360" r="3" fill="url(#brand)"/>
+  <circle cx="342" cy="360" r="3" fill="url(#brand)"/>
+
+  <!-- JNRC -->
+  <text
+      x="256"
+      y="355"
+      text-anchor="middle"
+      font-family="Segoe UI, Arial, sans-serif"
+      font-size="24"
+      font-weight="800"
+      letter-spacing="5"
+      fill="url(#brand)">
+      JNRC
+  </text>
+
+</svg>
